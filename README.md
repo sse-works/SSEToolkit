@@ -49,16 +49,15 @@ TOOLS = [
 
 同じ名前のツールがあるときは、SSE Toolkitのものが残ります。追加したあとは、Houdiniを起動し直してください。
 
-### Attribute's Origin
+### スクリプト
 
-選択したSOPのアトリビュートを一覧にし、クリックすると、それを作ったノードへ移動します。
-Merge、Switch、Object Merge、サブネットの中からも探せます。
-ノードの右クリックメニュー「SSE Toolkit」からも使えます。
+ランチャーに並ぶツールです。
 
-### その他のツール
+#### 主なツール
 
 | ツール | 内容 |
 |---|---|
+| Attribute's Origin | 選択したSOPのアトリビュートを一覧にし、クリックすると、それを作ったノードへ移動 |
 | Renamer | 選択ノードの名前を、プレビューを見ながら一括変更 |
 | Node Swapper | 選択ノードと同じタイプのノードを、同じネットワーク内ですべて別のタイプに差し替え |
 | Element Splitter | グループやアトリビュートの値ごとにBlastで分け、Mergeでまとめる |
@@ -66,9 +65,8 @@ Merge、Switch、Object Merge、サブネットの中からも探せます。
 | Parms on Sticky | 初期値から変えたパラメータをSticky Noteに書き出す |
 | Easy Flipbook | ビューポートのFlipbookをmp4で保存（[FFmpeg](https://ffmpeg.org/) が必要） |
 
-Node Swapperは、パラメータの値を引き継ぎません。
-
-ランチャーには、ほかに次のツールが並びます。
+- Attribute's Originは、Merge、Switch、Object Merge、サブネットの中からも探せます。ノードの右クリックメニュー「SSE Toolkit」からも使えます
+- Node Swapperは、パラメータの値を引き継ぎません
 
 #### Tools
 
