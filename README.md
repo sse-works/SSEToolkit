@@ -58,7 +58,7 @@ TOOLS = [
 | ツール | 内容 |
 |---|---|
 | Attribute's Origin | 選択したSOPのアトリビュートを一覧にし、クリックすると、それを作ったノードへ移動 |
-| Renamer | 選択ノードの名前を、プレビューを見ながら一括変更 |
+| Node Renamer | 選択ノードの名前を、プレビューを見ながら一括変更。右上で日本語と英語を切り替えられる（今はこの画面だけ） |
 | Node Swapper | 選択ノードと同じタイプのノードを、同じネットワーク内ですべて別のタイプに差し替え |
 | Element Splitter | グループやアトリビュートの値ごとにBlastで分け、Mergeでまとめる |
 | Sticky Note Pad | 文字サイズと色を決めて、ノードの上にSticky Noteを作る |
@@ -227,7 +227,7 @@ TOOLS = [
 - SSE Artist-friendly Timeshift
 - SSE Attribute from flt to flt
 - SSE Attribute Multi-Copy
-- SSE Attribute Search
+- SSE Attribute Search（今の版では、Verticesの検索と、`/` を含む検索語は使えません。検索語が空のままDeleteにすると、すべて消えます）
 - SSE Attribute Zero One Invert
 - SSE Blast by Bound
 - SSE Cache Version Manager

@@ -36,7 +36,7 @@ attr_origin.menu_jump(kwargs['selectedtoken'], kwargs['node'], kwargs.get('netwo
             <separatorItem/>
 
             <scriptItem id="ssetk.renamer">
-                <label>Renamer</label>
+                <label>Node Renamer</label>
                 <scriptCode>from ssetk import opmenu; opmenu.run("ssetk.renamer.run", kwargs)</scriptCode>
             </scriptItem>
             <scriptItem id="ssetk.node_swapper">

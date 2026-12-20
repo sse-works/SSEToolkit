@@ -33,7 +33,7 @@ TOOLS = [
     # ---- Tools ----
     Tool("Tools", "NODEFLAGS_origin", "Attribute Origin",
          "アトリビュートを作ったノードを探し、クリックで移動する", "ssetk.attr_origin.show"),
-    Tool("Tools", "COP2_rename", "Renamer",
+    Tool("Tools", "COP2_rename", "Node Renamer",
          "選択ノードの名前を一括変更", "ssetk.renamer.run"),
     Tool("Tools", "SOP_attribswap", "Node Swapper",
          "選択ノードと同じタイプのノードを、別のタイプに差し替え", "ssetk.node_swapper.show"),
