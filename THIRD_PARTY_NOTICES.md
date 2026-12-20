@@ -39,8 +39,7 @@
 各作者は、SSE Toolkitの作成やサポートには関わっていません。不具合の連絡は、SSE Toolkitの側へお願いします。
 記載の誤りや、掲載について気になる点があれば、お知らせください。確認して、修正または削除します。
 
-- Easy Flipbook: LBT Toolkit の Daily Maker
-- Parms on Sticky、Sticky Note Pad、Create Big Sticky: https://gist.github.com/onionmk2/d21f4d71fc55f178ce86163ee596fe97
+- Sticky Note Pad、Create Big Sticky: https://gist.github.com/onionmk2/d21f4d71fc55f178ce86163ee596fe97
 - 次のツール: Houdini Python – bernie's
   - Screenshot to NetworkView: https://berniebernie.fr/wiki/Houdini_Python#screenshot_to_background_image
   - Paste as Obj. Merges: https://berniebernie.fr/wiki/Houdini_Python#Paste_clipboard_nodes_to_object_merges

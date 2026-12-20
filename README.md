@@ -63,22 +63,23 @@ TOOLS = [
 | Element Splitter | グループやアトリビュートの値ごとにBlastで分け、Mergeでまとめる |
 | Sticky Note Pad | 文字サイズと色を決めて、ノードの上にSticky Noteを作る |
 | Parms on Sticky | 初期値から変えたパラメータをSticky Noteに書き出す |
-| Easy Flipbook | ビューポートのFlipbookをmp4で保存（[FFmpeg](https://ffmpeg.org/) が必要） |
+| Node Designer | 選択ノード、同じタイプ、またはすべてのノードの、色と形をクリックで変更 |
+| $F Converter | $F を、オフセット、ループ、クランプの式に置き換え。連番の最初の番号を自動で調べ、適用前に結果を確認できる |
+| Easy Flipbook | ビューポートのFlipbookをmp4で保存し、メモと変更パラメータを記録（[FFmpeg](https://ffmpeg.org/) が必要） |
 
 - Attribute's Originは、Merge、Switch、Object Merge、サブネットの中からも探せます。ノードの右クリックメニュー「SSE Toolkit」からも使えます
 - Node Swapperは、パラメータの値を引き継ぎません
+- Easy Flipbookの出力先は、最初は `$HIP/../flip/` です。画面の「出力先」で変えられます（すべてのシーンで共通）。メモ、パラメータ、サムネイルは、その中の `_takes` に入ります
 
 #### Tools
 
 | ツール | 内容 |
 |---|---|
-| Node Designer | 選択ノードと同じタイプ、またはすべてのノードの、色と形をまとめて変更 |
 | Travel Playbar | よく見るフレームを3つ入れておき、ボタンで移動 |
 | Unlock all Hardlock | 選択ノードのHardlockを一括解除（子階層を含む） |
 | Replace \ with / in Clipboard | クリップボードの \ を / に置き換え |
 | Set Focus Rig | 選択したカメラのピントを合わせる目標のNullを作成 |
 | Create File from Filecache | 選択したFile Cacheと同じファイルを読むFileノードを作成 |
-| $F Converter | $F を、オフセットやループの式に置き換え |
 | Batch Import Obj | フォルダの中の.objと.fbxをまとめて読み込み |
 | Batch Import FBX Archive | フォルダの中の.fbxを、FBXアーカイブとしてまとめて読み込み（SideFX Labsが必要） |
 | Disable All Load from disk | 今のネットワークの中の、すべてのFile CacheのLoad from DiskをOFF |
@@ -206,7 +207,6 @@ TOOLS = [
 
 | HDA | 内容 |
 |---|---|
-| SSE Preroll Motion Generator | 動きの始まりの前に、助走の動きを足す |
 | SSE Attribute Filter by Threshold | アトリビュートの値としきい値で、残すものを決める |
 | SSE Visualize Pscale by Sprite | pscaleの大きさをスプライトで表示する |
 | SSE MinMax Getter | アトリビュートの最小値と最大値を調べ、値を0〜1にそろえる |
@@ -266,7 +266,8 @@ TOOLS = [
 - SSE Particle Fluid Viz
 - SSE Particle Trail Post-Process
 - SSE Point Distance Filter by Threshold
-- SSE Preroll Motion Generator: Auto
+- SSE Preroll Motion Generator（試作。直線的な動きでだけ確認）
+- SSE Preroll Motion Generator: Auto（試作）
 - SSE Procedural Offset Animation
 - SSE Push out from Geometry
 - SSE Quick Cleaner
