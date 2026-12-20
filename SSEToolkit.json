@@ -1,0 +1,6 @@
+{
+    "env": [
+        {"SSETK": "C:/path/to/SSEToolkit"}
+    ],
+    "path": "$SSETK"
+}

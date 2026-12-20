@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    ノードの右クリックメニューへの追加分。標準のメニューに足される。
+    ツールを増やすときは scriptItem を1つ複製し、label と "モジュール.関数" を書き換える。
+-->
+<menuDocument>
+    <menu>
+        <subMenu id="ssetk.menu">
+            <label>SSE Toolkit</label>
+
+            <subMenu id="ssetk.attr_origin_menu">
+                <label>Attribute's Origin</label>
+                <context>
+                    <networkCategory>Sop</networkCategory>
+                </context>
+                <scriptItem id="ssetk.attr_origin_window">
+                    <label>Open List Window...</label>
+                    <scriptCode><![CDATA[
+from ssetk import attr_origin
+attr_origin.show(kwargs['node'])
+]]></scriptCode>
+                </scriptItem>
+                <separatorItem/>
+                <scriptMenuStripDynamic id="ssetk.attr_origin_list">
+                    <contentsScriptCode><![CDATA[
+from ssetk import attr_origin
+return attr_origin.menu_items(kwargs['node'])
+]]></contentsScriptCode>
+                    <scriptCode><![CDATA[
+from ssetk import attr_origin
+attr_origin.menu_jump(kwargs['selectedtoken'], kwargs['node'], kwargs.get('networkeditor'))
+]]></scriptCode>
+                </scriptMenuStripDynamic>
+            </subMenu>
+
+            <separatorItem/>
+
+            <scriptItem id="ssetk.renamer">
+                <label>Renamer</label>
+                <scriptCode>from ssetk import opmenu; opmenu.run("ssetk.renamer.run", kwargs)</scriptCode>
+            </scriptItem>
+            <scriptItem id="ssetk.node_swapper">
+                <label>Node Swapper</label>
+                <scriptCode>from ssetk import opmenu; opmenu.run("ssetk.node_swapper.show", kwargs)</scriptCode>
+            </scriptItem>
+            <scriptItem id="ssetk.element_splitter">
+                <label>Element Splitter</label>
+                <context>
+                    <networkCategory>Sop</networkCategory>
+                </context>
+                <scriptCode>from ssetk import opmenu; opmenu.run("ssetk.element_splitter.show", kwargs)</scriptCode>
+            </scriptItem>
+
+            <separatorItem/>
+
+            <scriptItem id="ssetk.sticky_note_pad">
+                <label>Sticky Note Pad</label>
+                <scriptCode>from ssetk import opmenu; opmenu.run("ssetk.sticky_note_pad.show", kwargs)</scriptCode>
+            </scriptItem>
+            <scriptItem id="ssetk.parms_on_sticky">
+                <label>Parms on Sticky</label>
+                <scriptCode>from ssetk import opmenu; opmenu.run("ssetk.parms_on_sticky.run", kwargs)</scriptCode>
+            </scriptItem>
+        </subMenu>
+    </menu>
+</menuDocument>
