@@ -15,18 +15,22 @@ LINE_HEIGHT = 0.36      # 文字サイズ0.25のときの1行の高さ
 CHAR_WIDTH = 0.15
 
 
-def changed_parms(node):
-    """["名前: 値", ...] を返す。"""
-    lines = []
+def changed_values(node):
+    """初期値から変えたパラメータを {名前: 値} で返す。"""
+    values = {}
     for parm in node.parms():
         if parm.isAtDefault():
             continue
         try:
-            value = parm.evalAsString()
+            values[parm.name()] = parm.evalAsString()
         except hou.Error:
-            value = parm.rawValue()
-        lines.append("{}: {}".format(parm.name(), value))
-    return lines
+            values[parm.name()] = parm.rawValue()
+    return values
+
+
+def changed_parms(node):
+    """["名前: 値", ...] を返す。"""
+    return ["{}: {}".format(name, value) for name, value in changed_values(node).items()]
 
 
 def build_text(nodes):

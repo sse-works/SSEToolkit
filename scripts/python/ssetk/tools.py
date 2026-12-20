@@ -40,7 +40,7 @@ TOOLS = [
     Tool("Tools", "LOP_splitprimitive", "Element Splitter",
          "グループやアトリビュートの値ごとに分離（blast→merge）", "ssetk.element_splitter.show"),
     Tool("Tools", "COP2_colorreplace", "Node Designer",
-         "選択ノードと同じタイプ、またはすべてのノードの、色と形をまとめて変更",
+         "選択ノード、同じタイプ、またはすべてのノードの、色と形を変更",
          "ssetk.node_designer.show"),
     Tool("Tools", "PLAYBAR_editable_keys", "Travel Playbar",
          "よく見るフレームを3つ入れておき、ボタンで移動",
@@ -110,7 +110,8 @@ TOOLS = [
          "ssetk.node_tools.reference_with_object_merge"),
     # ---- Viewport ----
     Tool("Viewport", "TOOLS_flipbook", "Easy Flipbook",
-         "ビューポートのFlipbookをmp4で保存（FFmpegが必要）", "ssetk.easy_flipbook.run"),
+         "Flipbookをmp4で保存し、メモと変更パラメータを記録（FFmpegが必要）",
+         "ssetk.easy_flipbook.run"),
     Tool("Viewport", "NETVIEW_render_flag", "Viewportshot",
          "ビューポートのスクリーンショットを取得",
          "ssetk.viewport.save_screenshot"),

@@ -7,13 +7,11 @@ Node Designer
 import glob
 import json
 import os
-from functools import partial
 
 import hou
 from hutil.Qt import QtCore, QtGui, QtWidgets
 
-from ssetk import common
-from ssetk.sticky_note_pad import ColorButton
+from ssetk import common, style
 
 TITLE = "Node Designer"
 ICON = 30
@@ -101,7 +99,7 @@ def shapes():
     return found
 
 
-def shape_icon(outline):
+def shape_icon(outline, color=None):
     pixmap = QtGui.QPixmap(ICON, ICON)
     pixmap.fill(QtCore.Qt.transparent)
     if outline:
@@ -114,89 +112,144 @@ def shape_icon(outline):
         painter = QtGui.QPainter(pixmap)
         painter.setRenderHint(QtGui.QPainter.Antialiasing)
         painter.setPen(QtCore.Qt.NoPen)
-        painter.setBrush(QtGui.QColor(204, 204, 204))
+        painter.setBrush(color or QtGui.QColor(204, 204, 204))
         painter.drawPolygon(polygon)
         painter.end()
-    return QtGui.QIcon(pixmap)
+    return style.plain_icon(pixmap)
 
 
-class ShapePicker(QtWidgets.QDialog):
-    def __init__(self, outlines, parent=None):
-        super(ShapePicker, self).__init__(parent)
-        self.setWindowTitle("Select Node Shape")
-        self.shape = None
-        layout = QtWidgets.QGridLayout(self)
-        for i, name in enumerate(sorted(outlines)):
-            button = QtWidgets.QPushButton(shape_icon(outlines[name]), name)
-            button.setIconSize(QtCore.QSize(ICON, ICON))
-            button.clicked.connect(partial(self._choose, name))
-            layout.addWidget(button, i // 6, i % 6)
-
-    def _choose(self, name, *_):
-        self.shape = name
-        self.accept()
+SELECTED, SAME_TYPE, ALL = range(3)
+SCOPES = ("選択ノード", "同じタイプ", "すべて")
+COLUMNS = 9
 
 
-class NodeDesigner(QtWidgets.QDialog):
+class NodeDesigner(style.Window):
+    """色か形をクリックすると、その場でノードに反映する。"""
+
     def __init__(self, parent=None):
-        super(NodeDesigner, self).__init__(parent)
-        self.setWindowTitle(TITLE)
+        super(NodeDesigner, self).__init__(TITLE, 430, 560, parent)
         self.outlines = shapes()
-        self.shape = "rect"
+        self.scope = SELECTED
 
-        self.scope = QtWidgets.QComboBox()
-        self.scope.addItems(["選択ノードと同じタイプのノード", "ネットワークの中のすべてのノード"])
-        self.color_button = ColorButton(QtGui.QColor(204, 204, 204))
-        self.shape_button = QtWidgets.QPushButton()
-        self.shape_button.setFixedWidth(70)
-        self.shape_button.setIconSize(QtCore.QSize(ICON, ICON))
-        self.shape_button.setIcon(shape_icon(self.outlines.get(self.shape)))
-        self.shape_button.clicked.connect(self.choose_shape)
+        self.chips = []
+        group = QtWidgets.QButtonGroup(self)
+        for i, text in enumerate(SCOPES):
+            chip = style.button(text, lambda i=i: self.set_scope(i), "chip")
+            chip.setCheckable(True)
+            group.addButton(chip)
+            self.chips.append(chip)
+        self.chips[SELECTED].setChecked(True)
+        self.status = style.label()
+        self.body.addLayout(style.row(*self.chips))
+        self.body.addWidget(self.status)
 
-        layout = QtWidgets.QVBoxLayout(self)
-        layout.addWidget(QtWidgets.QLabel("今のネットワークのノードの、色か形をまとめて変えます。"))
-        layout.addWidget(self.scope)
-        for title, button, apply, reset in (
-                ("色", self.color_button, self.apply_color, self.reset_color),
-                ("形", self.shape_button, self.apply_shape, self.reset_shape)):
-            box = QtWidgets.QGroupBox(title)
-            row = QtWidgets.QHBoxLayout(box)
-            row.addWidget(button)
-            for label, function in (("適用", apply), ("リセット", reset)):
-                push = QtWidgets.QPushButton(label)
-                push.clicked.connect(function)
-                row.addWidget(push)
-            layout.addWidget(box)
+        self.body.addWidget(style.label("色", "caption"))
+        grid = QtWidgets.QGridLayout()
+        grid.setSpacing(style.px(5))
+        self.swatches = []
+        for i, rgb in enumerate([DEFAULT_COLOR] + [c for c, _ in COLORS]):
+            color = QtGui.QColor.fromRgbF(*rgb)
+            swatch = QtWidgets.QPushButton()
+            swatch.setAutoDefault(False)
+            swatch.setFixedHeight(style.px(26))
+            swatch.setToolTip(color.name())
+            swatch.setStyleSheet(
+                "QPushButton { background: %s; border: 2px solid #2B2B2B; border-radius: 5px; }"
+                "QPushButton:hover { border-color: #FFFFFF; }" % color.name())
+            swatch.clicked.connect(lambda *_, c=color: self.apply_color(c))
+            grid.addWidget(swatch, i // COLUMNS, i % COLUMNS)
+            self.swatches.append(swatch)
+        self.body.addLayout(grid)
+        self.body.addLayout(style.row(
+            style.button("ほかの色…", self.choose_color),
+            style.button("標準の色に戻す", self.reset_color)))
 
-    def choose_shape(self):
-        picker = ShapePicker(self.outlines, self)
-        if picker.exec_() and picker.shape:
-            self.shape = picker.shape
-            self.shape_button.setIcon(shape_icon(self.outlines[self.shape]))
+        self.body.addWidget(style.label("形", "caption"))
+        self.filter = QtWidgets.QLineEdit()
+        self.filter.setPlaceholderText("形の名前で絞り込み")
+        self.filter.setClearButtonEnabled(True)
+        self.filter.textChanged.connect(self.apply_filter)
+        self.body.addWidget(self.filter)
+        self.shape_list = QtWidgets.QListWidget()
+        self.shape_list.setViewMode(QtWidgets.QListView.IconMode)
+        self.shape_list.setResizeMode(QtWidgets.QListView.Adjust)
+        self.shape_list.setMovement(QtWidgets.QListView.Static)
+        self.shape_list.setIconSize(QtCore.QSize(style.px(ICON), style.px(ICON)))
+        self.shape_list.setGridSize(QtCore.QSize(style.px(76), style.px(60)))
+        self.shape_list.setTextElideMode(QtCore.Qt.ElideRight)
+        for name in sorted(self.outlines):
+            item = QtWidgets.QListWidgetItem(shape_icon(self.outlines[name]), name)
+            item.setToolTip(name)
+            self.shape_list.addItem(item)
+        self.shape_list.itemClicked.connect(lambda item: self.apply_shape(item.text()))
+        self.body.addWidget(self.shape_list, 1)
+        self.body.addLayout(style.row(style.button("標準の形に戻す", self.reset_shape)))
+        self.refresh_status()
 
+    # -- 対象 ----------------------------------------------------------
     def targets(self):
-        if self.scope.currentIndex() == 1:
-            editor = common.network_editor()
-            return editor.pwd().children() if editor else ()
-        nodes = common.selected(TITLE)
-        if not nodes:
-            return ()
-        return [n for n in nodes[0].parent().children() if n.type() == nodes[0].type()]
+        if self.scope == ALL:
+            editor = hou.ui.paneTabOfType(hou.paneTabType.NetworkEditor)
+            return list(editor.pwd().children()) if editor else []
+        nodes = list(hou.selectedNodes())
+        if self.scope == SELECTED or not nodes:
+            return nodes
+        types = {n.type() for n in nodes}
+        return [n for n in nodes[0].parent().children() if n.type() in types]
 
+    def set_scope(self, scope):
+        self.scope = scope
+        self.refresh_status()
+
+    def refresh_status(self):
+        count = len(self.targets())
+        self.status.setText("{}個のノードが対象です。クリックするとすぐに変わります。".format(count)
+                            if count else "ネットワークエディタでノードを選択してください。")
+
+    def enterEvent(self, event):
+        """ネットワークエディタで選び直して戻ってきたら、個数を更新する。"""
+        self.refresh_status()
+        super(NodeDesigner, self).enterEvent(event)
+
+    def apply_filter(self, text):
+        for i in range(self.shape_list.count()):
+            item = self.shape_list.item(i)
+            item.setHidden(text.strip().lower() not in item.text().lower())
+
+    # -- 変更 ----------------------------------------------------------
     def _apply(self, label, function):
+        nodes = self.targets()
+        if not nodes:
+            self.refresh_status()
+            return
+        failed = 0
         with hou.undos.group(label):
-            for node in self.targets():
-                function(node)
+            for node in nodes:
+                try:
+                    function(node)
+                except hou.Error:       # ロックされたHDAの中など
+                    failed += 1
+        text = "{}個のノードを変更しました。".format(len(nodes) - failed)
+        if failed:
+            text += " {}個は変更できませんでした。".format(failed)
+        self.status.setText(text)
 
-    def apply_color(self):
-        color = self.color_button.hou_color()
-        self._apply("Node Color Change", lambda n: n.setColor(color))
+    def apply_color(self, color):
+        value = hou.Color(color.redF(), color.greenF(), color.blueF())
+        self._apply("Node Color Change", lambda n: n.setColor(value))
+
+    def choose_color(self):
+        nodes = self.targets()
+        start = QtGui.QColor.fromRgbF(*(nodes[0].color().rgb() if nodes else DEFAULT_COLOR))
+        color = QtWidgets.QColorDialog.getColor(start, self)
+        if color.isValid():
+            self.apply_color(color)
 
     def reset_color(self):
         self._apply("Node Color Reset", reset_color)
 
-    def apply_shape(self):
-        self._apply("Node Shape Change", lambda n: set_shape(n, self.shape))
+    def apply_shape(self, shape):
+        self._apply("Node Shape Change", lambda n: set_shape(n, shape))
 
     def reset_shape(self):
         self._apply("Node Shape Reset", lambda n: set_shape(n, ""))
