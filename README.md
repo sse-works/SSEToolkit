@@ -107,7 +107,7 @@ TOOLS = [
 | Viewportshot | ビューポートのスクリーンショットを取得 |
 | Select Cam from Button | ボタンからカメラを選択 |
 | Select Cam from List | リストからカメラを選択 |
-| Quick Display Options | パーティクル、法線、テクスチャなどの表示の設定 |
+| Quick Display Options | パーティクル、法線、テクスチャなどの表示の設定。開いたときの値を表示し、枠ごとの「Apply」で反映。テクスチャは256〜4096のボタンでも入力できる |
 | Change BG Color | ビューポートの背景の明暗を切り替え |
 | Open Render View | 選択したROPノードをRender Viewでレンダリング |
 

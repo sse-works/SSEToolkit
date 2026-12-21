@@ -6,9 +6,9 @@ from functools import partial
 
 import hou
 import nodegraphutils
-from hutil.Qt import QtWidgets
+from hutil.Qt import QtCore, QtGui, QtWidgets
 
-from ssetk import common, notes
+from ssetk import common, notes, style
 
 SCREENSHOT_KEY = "ssetk_screenshot"
 SCREENSHOT_WIDTH = 4.0
@@ -181,66 +181,150 @@ def camera_list():
 
 
 # ---- 表示の設定 ----------------------------------------------------------
-class DisplayOptions(QtWidgets.QDialog):
-    """値を変えて「適用」を押すと、その項目だけをビューポートに反映する。"""
+PARTICLE_TYPES = ("points", "lines", "discs", "pixels")
+TEXTURE_PRESETS = (256, 512, 1024, 2048, 4096)
+
+
+def _number_text(value):
+    """0.2 → "0.2"、0.125 → "0.125"。小数は3桁まで。"""
+    text = "{:.3f}".format(value).rstrip("0")
+    return text + "0" if text.endswith(".") else text
+
+
+class DisplayOptions(style.Window):
+    """開いたときのビューポートの値を表示し、枠ごとの「Apply」でその項目だけを反映する。"""
 
     def __init__(self, parent=None):
-        super(DisplayOptions, self).__init__(parent)
-        self.setWindowTitle("Quick Display Options")
+        super(DisplayOptions, self).__init__("Quick Display Options", 300, 10, parent)
         settings = self.settings()
+        self.apply_buttons = []
 
-        self.particle = QtWidgets.QComboBox()
-        self.particle.addItems(["points", "lines", "discs", "pixels"])
+        # パーティクル
+        box = self._box("Particle Settings")
+        self.particle_group = QtWidgets.QButtonGroup(self)
+        current = str(settings.particleDisplayType()).rsplit(".", 1)[-1].lower() if settings else "points"
+        for i, name in enumerate(PARTICLE_TYPES):
+            radio = QtWidgets.QRadioButton(name)
+            radio.setChecked(name == current)
+            self.particle_group.addButton(radio, i)
+            box.addWidget(radio)
+        box.addWidget(style.label("Particle Size"))
         self.particle_size = QtWidgets.QDoubleSpinBox()
+        self.particle_size.setDecimals(1)
         self.particle_size.setRange(0.1, 100.0)
         self.particle_size.setValue(settings.particlePointSize() if settings else 2.0)
-        self.normal = self._scale(settings.normalScale() if settings else 0.2)
-        self.vector = self._scale(settings.vectorScale() if settings else 1.0)
-        self.texture_2d = self._resolution(settings.textureMaxRes2D()[0] if settings else 2048)
-        self.texture_3d = self._resolution(settings.textureMaxRes3D()[0] if settings else 256)
+        box.addWidget(self.particle_size)
+        self._apply(box, "Apply Particle Settings", self.apply_particle)
 
-        grid = QtWidgets.QGridLayout(self)
-        rows = (("パーティクルの表示", self.particle,
-                 lambda s: hou.hscript("viewdisplay -P {} *".format(self.particle.currentText()))),
-                ("パーティクルのサイズ", self.particle_size,
-                 lambda s: hou.hscript("viewdisplay -p {} *".format(self.particle_size.value()))),
-                ("法線の長さ", self.normal, lambda s: s.setNormalScale(self.normal.value())),
-                ("ベクトルの長さ", self.vector, lambda s: s.setVectorScale(self.vector.value())),
-                ("2Dテクスチャの最大解像度", self.texture_2d,
-                 lambda s: s.setTextureMaxRes2D((self.texture_2d.value(),) * 2)),
-                ("3Dテクスチャの最大解像度", self.texture_3d,
-                 lambda s: s.setTextureMaxRes3D((self.texture_3d.value(),) * 3)))
-        for row, (label, widget, function) in enumerate(rows):
-            button = QtWidgets.QPushButton("適用")
-            button.clicked.connect(partial(self.apply, function))
-            grid.addWidget(QtWidgets.QLabel(label), row, 0)
-            grid.addWidget(widget, row, 1)
-            grid.addWidget(button, row, 2)
+        # 法線とベクトル
+        self.normal_slider, self.normal = self._scale_box(
+            "Normal Scale", settings.normalScale() if settings else 0.2,
+            "Apply Normal Scale", lambda s, v: s.setNormalScale(v))
+        self.vector_slider, self.vector = self._scale_box(
+            "Vector Scale", settings.vectorScale() if settings else 1.0,
+            "Apply Vector Scale", lambda s, v: s.setVectorScale(v))
+
+        # テクスチャ。数字のボタンは、下の欄に値を入れるだけ
+        self.texture_3d_group, self.texture_3d = self._texture_box(
+            "3D Texture Max Resolution", settings.textureMaxRes3D()[0] if settings else 256,
+            "Apply 3D Texture Max Res", lambda s, v: s.setTextureMaxRes3D((v,) * 3))
+        self.texture_2d_group, self.texture_2d = self._texture_box(
+            "2D Texture Max Resolution", settings.textureMaxRes2D()[0] if settings else 2048,
+            "Apply 2D Texture Max Res", lambda s, v: s.setTextureMaxRes2D((v,) * 2))
+        self.body.addStretch(1)
+        self.resize(self.width(), self.sizeHint().height())
+
+    # -- 部品 ----------------------------------------------------------
+    def _box(self, title):
+        box = QtWidgets.QGroupBox(title)
+        layout = QtWidgets.QVBoxLayout(box)
+        layout.setSpacing(style.px(4))
+        self.body.addWidget(box)
+        return layout
+
+    def _apply(self, box, text, function, field=None):
+        button = style.button(text, function)
+        self.apply_buttons.append(button)
+        box.addWidget(button)
+        if field is not None:       # 欄の値が範囲外のときは押せない
+            field.textChanged.connect(lambda *_: button.setEnabled(field.hasAcceptableInput()))
+            button.setEnabled(field.hasAcceptableInput())
 
     @staticmethod
-    def _scale(value):
-        spin = QtWidgets.QDoubleSpinBox()
-        spin.setDecimals(3)
-        spin.setRange(0.001, 1000.0)
-        spin.setSingleStep(0.1)
-        spin.setValue(value)
-        return spin
+    def _field(text, validator):
+        validator.setLocale(QtCore.QLocale.c())     # 小数点はいつも "."
+        field = QtWidgets.QLineEdit(text)
+        field.setValidator(validator)
+        return field
 
-    @staticmethod
-    def _resolution(value):
-        spin = QtWidgets.QSpinBox()
-        spin.setRange(64, 16384)
-        spin.setValue(value)
-        return spin
+    def _scale_box(self, title, value, apply_text, setter):
+        box = self._box(title)
+        slider = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        slider.setRange(1, 100)         # 0.1 〜 10.0
+        slider.setValue(int(value * 10))
+        validator = QtGui.QDoubleValidator(0.1, 100.0, 3)
+        validator.setNotation(QtGui.QDoubleValidator.StandardNotation)
+        field = self._field(_number_text(value), validator)
 
+        def from_slider(number):
+            field.blockSignals(True)
+            field.setText("{:.1f}".format(number / 10.0))
+            field.blockSignals(False)
+            field.textChanged.emit(field.text())
+
+        def from_field(text):
+            try:
+                number = int(float(text) * 10)
+            except ValueError:
+                return
+            slider.blockSignals(True)       # 入力中の値を、スライダーで丸めない
+            slider.setValue(number)
+            slider.blockSignals(False)
+
+        slider.valueChanged.connect(from_slider)
+        field.textChanged.connect(from_field)
+        box.addWidget(slider)
+        box.addWidget(field)
+        self._apply(box, apply_text, lambda: self.apply(setter, float(field.text())), field)
+        return slider, field
+
+    def _texture_box(self, title, value, apply_text, setter):
+        box = self._box(title)
+        group, presets = style.segments([str(n) for n in TEXTURE_PRESETS], -1,
+                                        lambda i: (field.setText(str(TEXTURE_PRESETS[i])),
+                                                   light(field.text())))
+        group.setExclusive(False)       # 欄の値がどれとも違えば、どれも光らせない
+        field = self._field(str(value), QtGui.QIntValidator(64, 4096))
+
+        def light(text):
+            for i, number in enumerate(TEXTURE_PRESETS):
+                group.button(i).setChecked(text == str(number))
+
+        field.textChanged.connect(light)
+        light(field.text())
+        box.addLayout(presets)
+        box.addWidget(field)
+        self._apply(box, apply_text, lambda: self.apply(setter, int(field.text())), field)
+        return group, field
+
+    # -- 反映 ----------------------------------------------------------
     @staticmethod
     def settings():
         viewer = hou.ui.paneTabOfType(hou.paneTabType.SceneViewer)
         return viewer.curViewport().settings() if viewer else None
 
-    def apply(self, function, *_):
+    def apply(self, setter, value):
         if common.scene_viewer() is not None:
-            function(self.settings())
+            setter(self.settings(), value)
+
+    def apply_particle(self):
+        """表示タイプとサイズは、すべてのビューポートに反映する。"""
+        if common.scene_viewer() is None:
+            return
+        checked = self.particle_group.checkedId()
+        if checked >= 0:
+            hou.hscript("viewdisplay -P {} *".format(PARTICLE_TYPES[checked]))
+        hou.hscript("viewdisplay -p {} *".format(self.particle_size.value()))
 
 
 def display_options():

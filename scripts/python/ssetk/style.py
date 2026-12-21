@@ -77,6 +77,21 @@ QDialog#ssetkWindow { background: #2B2B2B; }
 #ssetkWindow QWidget#rows { background: #232323; }
 #ssetkWindow QScrollArea#plain, #ssetkWindow QWidget#plain { background: transparent; border: none; }
 #ssetkWindow QWidget#takeRow { background: transparent; }
+#ssetkWindow QGroupBox {
+    border: 1px solid #555555; border-radius: 2px; margin-top: 10px; padding: 8px 4px 2px 4px;
+    color: #F0F0F0; font-weight: bold;
+}
+#ssetkWindow QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0px 4px; }
+#ssetkWindow QRadioButton { color: #DADADA; background: transparent; }
+#ssetkWindow QDoubleSpinBox {
+    background: #1F1F1F; border: 1px solid #3C3C3C; border-radius: 6px; color: #EDEDED; padding: 4px 6px;
+}
+#ssetkWindow QDoubleSpinBox:focus { border-color: %(accent)s; }
+#ssetkWindow QSlider::groove:horizontal { height: 4px; border-radius: 2px; background: #444444; }
+#ssetkWindow QSlider::sub-page:horizontal { border-radius: 2px; background: %(accent)s; }
+#ssetkWindow QSlider::handle:horizontal {
+    width: 10px; margin: -6px 0px; border-radius: 7px; background: #DDDDDD; border: 2px solid %(accent)s;
+}
 #ssetkWindow QFrame#card { background: #2E2E2E; border: 1px solid #3A3A3A; border-radius: 6px; }
 """ % {"accent": ACCENT, "warning": WARNING}
 
