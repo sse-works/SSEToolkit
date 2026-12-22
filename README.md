@@ -60,7 +60,7 @@ TOOLS = [
 | Attribute's Origin | 選択したSOPのアトリビュートを一覧にし、クリックすると、それを作ったノードへ移動 |
 | Node Renamer | 選択ノードの名前を、プレビューを見ながら一括変更。右上で日本語と英語を切り替えられる（今はこの画面だけ） |
 | Node Swapper | 選択ノードと同じタイプのノードを、同じネットワーク内ですべて別のタイプに差し替え |
-| Element Splitter | グループやアトリビュートの値ごとにBlastで分け、Mergeでまとめる |
+| Element Splitter | グループやアトリビュートの値を一覧で確認し、チェックしたものをBlastで分ける。Mergeでまとめることもできる |
 | Sticky Note Pad | 文字サイズと色を決めて、ノードの上にSticky Noteを作る |
 | Parms on Sticky | 初期値から変えたパラメータをSticky Noteに書き出す |
 | Node Designer | 選択ノード、同じタイプ、またはすべてのノードの、色と形をクリックで変更 |
