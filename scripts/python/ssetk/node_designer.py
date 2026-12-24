@@ -55,6 +55,26 @@ def set_shape(node, shape):
     node.setUserData("nodeshape", shape)
 
 
+def ignores_shape(node):
+    """形を設定しても、見た目が変わらないノードか。
+
+    TOPのタスクを表示するノードは、Houdiniが専用の形で描く。TOPのノードのほか、
+    File Cacheのように targettopnetwork でTOPを指すノードも同じ（20.5で確認）。
+    """
+    node_type = node.type()
+    if node_type.category() == hou.topNodeTypeCategory():
+        return node_type.maxNumOutputs() > 0        # スケジューラの形は変わる
+    if node_type.childTypeCategory() == hou.topNodeTypeCategory():
+        return node_type.maxNumOutputs() > 0        # /objや/outのTOP Networkの形は変わる
+    parm = node.parm("targettopnetwork")
+    try:
+        target = parm.evalAsNode() if parm else None
+    except (hou.Error, TypeError):
+        return False
+    return target is not None and hou.topNodeTypeCategory() in (
+        target.type().category(), target.type().childTypeCategory())
+
+
 def reset_selected_colors():
     with hou.undos.group("Reset Node Color"):
         for node in common.selected("Reset Node Color"):
@@ -142,6 +162,10 @@ class NodeDesigner(style.Window):
         self.status = style.label()
         self.body.addLayout(style.row(*self.chips))
         self.body.addWidget(self.status)
+        self.shape_note = style.label()
+        self.shape_note.setWordWrap(True)
+        self.shape_note.hide()
+        self.body.addWidget(self.shape_note)
 
         self.body.addWidget(style.label("色", "caption"))
         grid = QtWidgets.QGridLayout()
@@ -202,9 +226,18 @@ class NodeDesigner(style.Window):
         self.refresh_status()
 
     def refresh_status(self):
-        count = len(self.targets())
-        self.status.setText("{}個のノードが対象です。クリックするとすぐに変わります。".format(count)
-                            if count else "ネットワークエディタでノードを選択してください。")
+        nodes = self.targets()
+        self.status.setText("{}個のノードが対象です。クリックするとすぐに変わります。".format(len(nodes))
+                            if nodes else "ネットワークエディタでノードを選択してください。")
+        self.refresh_shape_note(nodes)
+
+    def refresh_shape_note(self, nodes):
+        fixed = sum(ignores_shape(n) for n in nodes)
+        if fixed:
+            self.shape_note.setText(
+                "{}{}個は、Houdiniの仕様で形が変わりません（File Cacheなど、TOPを使うノード）。"
+                "色は変わります。".format("うち" if fixed < len(nodes) else "この", fixed))
+        self.shape_note.setVisible(bool(fixed))
 
     def enterEvent(self, event):
         """ネットワークエディタで選び直して戻ってきたら、個数を更新する。"""
@@ -217,22 +250,26 @@ class NodeDesigner(style.Window):
             item.setHidden(text.strip().lower() not in item.text().lower())
 
     # -- 変更 ----------------------------------------------------------
-    def _apply(self, label, function):
+    def _apply(self, label, function, unseen=None):
+        """unseen(node) が真のノードは、設定はするが「変更した」数に入れない。"""
         nodes = self.targets()
         if not nodes:
             self.refresh_status()
             return
-        failed = 0
+        changed = failed = 0
         with hou.undos.group(label):
             for node in nodes:
                 try:
                     function(node)
                 except hou.Error:       # ロックされたHDAの中など
                     failed += 1
-        text = "{}個のノードを変更しました。".format(len(nodes) - failed)
+                else:
+                    changed += not (unseen and unseen(node))
+        text = "{}個のノードを変更しました。".format(changed)
         if failed:
             text += " {}個は変更できませんでした。".format(failed)
         self.status.setText(text)
+        self.refresh_shape_note(nodes)
 
     def apply_color(self, color):
         value = hou.Color(color.redF(), color.greenF(), color.blueF())
@@ -249,7 +286,7 @@ class NodeDesigner(style.Window):
         self._apply("Node Color Reset", reset_color)
 
     def apply_shape(self, shape):
-        self._apply("Node Shape Change", lambda n: set_shape(n, shape))
+        self._apply("Node Shape Change", lambda n: set_shape(n, shape), ignores_shape)
 
     def reset_shape(self):
         self._apply("Node Shape Reset", lambda n: set_shape(n, ""))
