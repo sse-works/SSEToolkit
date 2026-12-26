@@ -150,6 +150,12 @@ TOOLS = [
     Tool("Scene", "TOP_attributereduce", "Extract from Other HIP",
          "別のhipからノードを読み込み",
          "ssetk.scene_tools.extract_from_hip"),
+    Tool("Scene", "$SSETK/icons/node_runner_copy.svg", "Node Runner Copy It",
+         "選択した /obj のノードをPythonのコードとして保存", "ssetk.node_runner.copy"),
+    Tool("Scene", "$SSETK/icons/node_runner_paste.svg", "Node Runner Paste It",
+         "保存したノードを今のシーンに作る", "ssetk.node_runner.paste"),
+    Tool("Scene", "$SSETK/icons/node_runner_folder.svg", "Node Runner Open Pydump",
+         "Node Runnerの保存フォルダを開く", "ssetk.node_runner.open_folder"),
     # ---- Open Folder ----
     Tool("Open Folder", "DESKTOP_hip", "Open Current Hip Folder",
          "HIPフォルダを開く",

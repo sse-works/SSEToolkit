@@ -1,6 +1,6 @@
 # SSE Toolkit
 
-Houdiniでの映像制作を助けるツール集です。スクリプト82個とHDA 98個が入っています。
+Houdiniでの映像制作を助けるツール集です。スクリプト85個とHDA 99個が入っています。
 A set of Houdini tools to help with visual production work. (UI and docs are mostly in Japanese.)
 
 - 対応バージョン: Houdini 20.5（動作確認: 20.5.613、Windows）
@@ -122,6 +122,9 @@ TOOLS = [
 | Create RS Matte Parm Nulls | Redshiftのマット設定用のNullを作成 |
 | Unlock All SSE HDA | シーンの中のすべてのSSEのHDAを、編集できる状態にする |
 | Extract from Other HIP | 別のhipからノードを読み込み |
+| Node Runner Copy It | 選んだ `/obj` のノードを、中身ごとPythonのコードとして保存する |
+| Node Runner Paste It | 保存したノードを、今のシーンに作る。自分で保存したものだけを読み込んでください |
+| Node Runner Open Pydump | Node Runnerの保存先のフォルダを開く |
 
 #### Open Folder
 
@@ -197,6 +200,9 @@ TOOLS = [
 
 補足:
 
+- Node Runnerは、ノードごとに `.py` を1つ、設定フォルダの `pydump` に保存します。保存すると、そこにある前の `.py` は消えます。Paste Itはこのファイルをコードとして実行するので、出所の分からないものは読み込まないでください
+- Node Runnerは、元のシーンを変えません。SolverなどのHDAのロックは、読み込んだ先でも元と同じ状態（かかっていればかかったまま、外れていれば外れたまま）になります
+- Node Runnerで移らないもの: ロックしたジオメトリのデータ、テイク（選んでいるテイクの値で保存）、ネットワークのドット（接続は残る）。このHoudiniにないHDAは飛ばし、名前を出します
 - Open Current Cache Folderは、環境変数 `CACHE` のフォルダを開きます
 - Calc Caching TimeとCalc Render Timeは、ファイルの更新日時から計算します。最初の1フレームにかかった時間は含みません
 - HDA to Subnetは、入力が5つ以上のHDAには使えません。HDAのPythonモジュールを呼ぶボタンは、サブネットにすると動かなくなります
@@ -303,6 +309,7 @@ TOOLS = [
 
 #### OBJ
 
+- SSE Node Runner（ランチャーのNode Runnerと同じ処理を、ノードの画面から使う。`/obj` の中のノードも1つずつ保存でき、読み込むファイルを選べる）
 - SSE Test Geometry: Orbital Animation
 
 #### DOP
@@ -335,7 +342,7 @@ TOOLS = [
    - 例: `"SSETK": "C:/tools/SSEToolkit-main"`
 4. Houdiniを起動し直します
 
-やめるときは、コピーした `SSEToolkit.json` を削除します。Hotkeysを使っていた場合は、設定フォルダの `ssetk_hotkeys.json` と `toolbar/ssetk_hotkeys.shelf` も削除します。`ssetk_favorites.json`（よく使う）、`ssetk_node_swapper.json`（Node Swapperの最近使ったもの）、`ssetk_scene_presets.json`（Scene Routineのプリセット）も、あれば削除できます。
+やめるときは、コピーした `SSEToolkit.json` を削除します。Hotkeysを使っていた場合は、設定フォルダの `ssetk_hotkeys.json` と `toolbar/ssetk_hotkeys.shelf` も削除します。`ssetk_favorites.json`（よく使う）、`ssetk_node_swapper.json`（Node Swapperの最近使ったもの）、`ssetk_scene_presets.json`（Scene Routineのプリセット）、`pydump` フォルダ（Node Runnerで保存したもの）も、あれば削除できます。
 
 ### Shift+Tabで開かないとき
 
