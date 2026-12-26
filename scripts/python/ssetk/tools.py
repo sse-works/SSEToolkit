@@ -40,7 +40,7 @@ TOOLS = [
          "選択ノードと同じタイプのノードを、別のタイプに差し替え", "ssetk.node_swapper.show"),
     Tool("Tools", "LOP_splitprimitive", "Element Splitter",
          "グループやアトリビュートの値ごとに分離（blast→merge）", "ssetk.element_splitter.show"),
-    Tool("Tools", "COP2_colorreplace", "Node Designer",
+    Tool("Tools", "$SSETK/icons/node_designer.svg", "Node Designer",
          "選択ノード、同じタイプ、またはすべてのノードの、色と形を変更",
          "ssetk.node_designer.show"),
     Tool("Tools", "PLAYBAR_editable_keys", "Travel Playbar",
