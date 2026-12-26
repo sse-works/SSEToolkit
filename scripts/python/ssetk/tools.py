@@ -4,6 +4,7 @@
 
 別のパッケージのツールも並べられる。パッケージの一番上に ssetk_tools.py を置き、次を書く:
     TOOLS = [(分類, アイコン名, 表示名, 説明, "モジュール.関数"), ...]
+アイコン名が $ で始まるときは、画像ファイルのパスとして読む（自作のものは icons に入れる）。
 HDAはHoudiniのTabメニューに出るので、ここには並べない。
 """
 import importlib
@@ -57,7 +58,7 @@ TOOLS = [
     Tool("Tools", "COMMON_file", "Create File from Filecache",
          "選択したFile Cacheと同じファイルを読むFileノードを作成",
          "ssetk.node_tools.create_file_from_filecache"),
-    Tool("Tools", "DESKTOP_file_sequence", "$F Converter",
+    Tool("Tools", "$SSETK/icons/f_converter.svg", "$F Converter",
          "$F を、オフセットやループの式に置き換え",
          "ssetk.frame_converter.show"),
     Tool("Tools", "LOP_sopimport", "Batch Import Obj",
