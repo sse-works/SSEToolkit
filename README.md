@@ -59,7 +59,7 @@ TOOLS = [
 |---|---|
 | Attribute's Origin | 選択したSOPのアトリビュートを一覧にし、クリックすると、それを作ったノードへ移動 |
 | Node Renamer | 選択ノードの名前を、プレビューを見ながら一括変更。右上で日本語と英語を切り替えられる（今はこの画面だけ） |
-| Node Swapper | 選択ノードと同じタイプのノードを、同じネットワーク内ですべて別のタイプに差し替え |
+| Node Swapper | 選択ノード、または同じネットワーク内の同じタイプのノードを、一覧から選んだタイプに差し替え。色も選べる |
 | Element Splitter | グループやアトリビュートの値を一覧で確認し、チェックしたものをBlastで分ける。Mergeでまとめることもできる |
 | Sticky Note Pad | 文字サイズと色を決めて、ノードの上にSticky Noteを作る |
 | Parms on Sticky | 初期値から変えたパラメータをSticky Noteに書き出す |
@@ -68,7 +68,7 @@ TOOLS = [
 | Easy Flipbook | ビューポートのFlipbookをmp4で保存し、メモと変更パラメータを記録（[FFmpeg](https://ffmpeg.org/) が必要） |
 
 - Attribute's Originは、Merge、Switch、Object Merge、サブネットの中からも探せます。ノードの右クリックメニュー「SSE Toolkit」からも使えます
-- Node Swapperは、パラメータの値を引き継ぎません
+- Node Swapperは、接続、位置、名前、コメント、フラグ、ネットワークボックスを引き継ぎます。パラメータは、オプションをオンにすると、初期値から変えた同じ名前のものだけを引き継ぎます。切れる接続や消えるものがあるときは、実行前に表示します
 - Easy Flipbookの出力先は、最初は `$HIP/../flip/` です。画面の「出力先」で変えられます（すべてのシーンで共通）。メモ、パラメータ、サムネイルは、その中の `_takes` に入ります
 
 #### Tools
@@ -334,7 +334,7 @@ TOOLS = [
    - 例: `"SSETK": "C:/tools/SSEToolkit-main"`
 4. Houdiniを起動し直します
 
-やめるときは、コピーした `SSEToolkit.json` を削除します。Hotkeysを使っていた場合は、設定フォルダの `ssetk_hotkeys.json` と `toolbar/ssetk_hotkeys.shelf` も削除します。`ssetk_favorites.json`（よく使う）も、あれば削除できます。
+やめるときは、コピーした `SSEToolkit.json` を削除します。Hotkeysを使っていた場合は、設定フォルダの `ssetk_hotkeys.json` と `toolbar/ssetk_hotkeys.shelf` も削除します。`ssetk_favorites.json`（よく使う）と `ssetk_node_swapper.json`（Node Swapperの最近使ったもの）も、あれば削除できます。
 
 ### Shift+Tabで開かないとき
 

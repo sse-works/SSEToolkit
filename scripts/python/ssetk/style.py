@@ -67,13 +67,16 @@ QDialog#ssetkWindow { background: #2B2B2B; }
 }
 #ssetkWindow QComboBox:hover { border-color: %(accent)s; }
 #ssetkWindow QComboBox:disabled { color: #5C5C5C; background: #2F2F2F; border-color: #3A3A3A; }
-#ssetkWindow QListWidget, #ssetkWindow QScrollArea {
+#ssetkWindow QListWidget, #ssetkWindow QListView#types, #ssetkWindow QScrollArea {
     background: #232323; border: 1px solid #3A3A3A; border-radius: 6px;
     outline: none; color: #DADADA;
 }
-#ssetkWindow QListWidget::item { border-radius: 4px; padding: 3px; }
-#ssetkWindow QListWidget::item:hover { background: #303030; }
-#ssetkWindow QListWidget::item:selected { background: #4A4033; color: #FFFFFF; }
+#ssetkWindow QListWidget::item, #ssetkWindow QListView#types::item { border-radius: 4px; padding: 3px; }
+#ssetkWindow QListWidget::item:hover, #ssetkWindow QListView#types::item:hover { background: #303030; }
+#ssetkWindow QListWidget::item:selected, #ssetkWindow QListView#types::item:selected {
+    background: #4A4033; color: #FFFFFF;
+}
+#ssetkWindow QListView#types::item:disabled { background: transparent; color: #7E7E7E; }
 #ssetkWindow QWidget#rows { background: #232323; }
 #ssetkWindow QScrollArea#plain, #ssetkWindow QWidget#plain { background: transparent; border: none; }
 #ssetkWindow QWidget#takeRow { background: transparent; }
@@ -128,6 +131,17 @@ def button(text, function, name=None):
         widget.setObjectName(name)
     widget.setAutoDefault(False)
     widget.clicked.connect(lambda *_: function())
+    return widget
+
+
+def swatch(color, function, height=26):
+    """色見本のボタン。colorは QColor。"""
+    widget = button("", function)
+    widget.setFixedHeight(px(height))
+    widget.setToolTip(color.name())
+    widget.setStyleSheet(
+        "QPushButton { background: %s; border: 2px solid #2B2B2B; border-radius: 5px; }"
+        "QPushButton:hover, QPushButton:checked { border-color: #FFFFFF; }" % color.name())
     return widget
 
 

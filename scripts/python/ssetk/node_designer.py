@@ -173,14 +173,7 @@ class NodeDesigner(style.Window):
         self.swatches = []
         for i, rgb in enumerate([DEFAULT_COLOR] + [c for c, _ in COLORS]):
             color = QtGui.QColor.fromRgbF(*rgb)
-            swatch = QtWidgets.QPushButton()
-            swatch.setAutoDefault(False)
-            swatch.setFixedHeight(style.px(26))
-            swatch.setToolTip(color.name())
-            swatch.setStyleSheet(
-                "QPushButton { background: %s; border: 2px solid #2B2B2B; border-radius: 5px; }"
-                "QPushButton:hover { border-color: #FFFFFF; }" % color.name())
-            swatch.clicked.connect(lambda *_, c=color: self.apply_color(c))
+            swatch = style.swatch(color, lambda c=color: self.apply_color(c))
             grid.addWidget(swatch, i // COLUMNS, i % COLUMNS)
             self.swatches.append(swatch)
         self.body.addLayout(grid)
