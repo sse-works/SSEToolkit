@@ -38,7 +38,7 @@ TOOLS = [
          "選択ノードの名前を一括変更", "ssetk.renamer.run"),
     Tool("Tools", "SOP_attribswap", "Node Swapper",
          "選択ノードと同じタイプのノードを、別のタイプに差し替え", "ssetk.node_swapper.show"),
-    Tool("Tools", "LOP_splitprimitive", "Element Splitter",
+    Tool("Tools", "$SSETK/icons/element_splitter.svg", "Element Splitter",
          "グループやアトリビュートの値ごとに分離（blast→merge）", "ssetk.element_splitter.show"),
     Tool("Tools", "$SSETK/icons/node_designer.svg", "Node Designer",
          "選択ノード、同じタイプ、またはすべてのノードの、色と形を変更",
