@@ -36,7 +36,7 @@ TOOLS = [
          "アトリビュートを作ったノードを探し、クリックで移動する", "ssetk.attr_origin.show"),
     Tool("Tools", "COP2_rename", "Node Renamer",
          "選択ノードの名前を一括変更", "ssetk.renamer.run"),
-    Tool("Tools", "SOP_attribswap", "Node Swapper",
+    Tool("Tools", "$SSETK/icons/node_swapper.svg", "Node Swapper",
          "選択ノードや同じタイプのノードを、一覧から選んだタイプに差し替え", "ssetk.node_swapper.show"),
     Tool("Tools", "$SSETK/icons/element_splitter.svg", "Element Splitter",
          "グループやアトリビュートの値ごとに分離（blast→merge）", "ssetk.element_splitter.show"),
