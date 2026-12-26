@@ -1,6 +1,6 @@
 # SSE Toolkit
 
-Houdiniでの映像制作を助けるツール集です。スクリプト81個とHDA 98個が入っています。
+Houdiniでの映像制作を助けるツール集です。スクリプト82個とHDA 98個が入っています。
 A set of Houdini tools to help with visual production work. (UI and docs are mostly in Japanese.)
 
 - 対応バージョン: Houdini 20.5（動作確認: 20.5.613、Windows）
@@ -65,10 +65,12 @@ TOOLS = [
 | Parms on Sticky | 初期値から変えたパラメータをSticky Noteに書き出す |
 | Node Designer | 選択ノード、同じタイプ、またはすべてのノードの、色と形をクリックで変更 |
 | $F Converter | $F を、オフセット、ループ、クランプの式に置き換え。連番の最初の番号を自動で調べ、適用前に結果を確認できる |
+| Scene Routine | 作業を始めるときのネットワークボックス、ノード、フレーム範囲を、プリセットからまとめて用意する |
 | Easy Flipbook | ビューポートのFlipbookをmp4で保存し、メモと変更パラメータを記録（[FFmpeg](https://ffmpeg.org/) が必要） |
 
 - Attribute's Originは、Merge、Switch、Object Merge、サブネットの中からも探せます。ノードの右クリックメニュー「SSE Toolkit」からも使えます
 - Node Swapperは、接続、位置、名前、コメント、フラグ、ネットワークボックスを引き継ぎます。パラメータは、オプションをオンにすると、初期値から変えた同じ名前のものだけを引き継ぎます。切れる接続や消えるものがあるときは、実行前に表示します
+- Scene Routineは `/obj` に作ります。同じ題名のボックスと同じ名前のノードがあれば、作らずに残します。「今の状態を保存」で、`/obj` で選んだもの（選んでいなければ全部）を自分のプリセットにできます。ノードのパラメータと接続、付箋、ドットは保存しません。フレーム範囲の変更は、Ctrl+Zでは戻りません
 - Easy Flipbookの出力先は、最初は `$HIP/../flip/` です。画面の「出力先」で変えられます（すべてのシーンで共通）。メモ、パラメータ、サムネイルは、その中の `_takes` に入ります
 
 #### Tools
@@ -333,7 +335,7 @@ TOOLS = [
    - 例: `"SSETK": "C:/tools/SSEToolkit-main"`
 4. Houdiniを起動し直します
 
-やめるときは、コピーした `SSEToolkit.json` を削除します。Hotkeysを使っていた場合は、設定フォルダの `ssetk_hotkeys.json` と `toolbar/ssetk_hotkeys.shelf` も削除します。`ssetk_favorites.json`（よく使う）と `ssetk_node_swapper.json`（Node Swapperの最近使ったもの）も、あれば削除できます。
+やめるときは、コピーした `SSEToolkit.json` を削除します。Hotkeysを使っていた場合は、設定フォルダの `ssetk_hotkeys.json` と `toolbar/ssetk_hotkeys.shelf` も削除します。`ssetk_favorites.json`（よく使う）、`ssetk_node_swapper.json`（Node Swapperの最近使ったもの）、`ssetk_scene_presets.json`（Scene Routineのプリセット）も、あれば削除できます。
 
 ### Shift+Tabで開かないとき
 

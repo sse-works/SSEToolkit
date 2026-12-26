@@ -132,6 +132,9 @@ TOOLS = [
          "選択したROPノードをRender Viewでレンダリング",
          "ssetk.viewport.open_render_view"),
     # ---- Scene ----
+    Tool("Scene", "$SSETK/icons/scene_routine.svg", "Scene Routine",
+         "作業場所（ボックス、ノード、フレーム範囲）を、プリセットから整える",
+         "ssetk.scene_routine.show"),
     Tool("Scene", "DESKTOP_hip", "Reload Scene (No Save)",
          "シーン再読み込み（保存なし）",
          "ssetk.scene_tools.reload_scene"),
