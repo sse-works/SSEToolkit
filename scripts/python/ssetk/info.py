@@ -2,10 +2,9 @@
 """シーンやノードの情報を見るツール。"""
 import datetime
 import os
-import webbrowser
 
 import hou
-from hutil.Qt import QtCore, QtWidgets
+from hutil.Qt import QtWidgets
 
 from ssetk import common
 
@@ -79,49 +78,6 @@ class ParmViewer(QtWidgets.QDialog):
 
 def view_parms():
     return common.show_window(ParmViewer)
-
-
-WEBSITES = [
-    ("エクスプレッション関数", "https://www.sidefx.com/ja/docs/houdini/expressions/index.html"),
-    ("VEX関数", "https://www.sidefx.com/ja/docs/houdini/vex/functions/index.html"),
-    ("VFX Camera Database", "https://vfxcamdb.com/"),
-    ("cgwiki", "https://www.tokeru.com/cgwiki/Houdini"),
-    ("Houdini Blueprint", "https://www.hdbp.io"),
-    ("Houdini Advent Calendar 2022", "https://qiita.com/advent-calendar/2022/houdini"),
-    ("FX HACK: Houdini Workflowについて",
-     "https://fxnomemo.blogspot.com/2021/04/houdini-workflow.html"),
-    ("Tech Art Challenge 2022",
-     "https://www.sidefx.com/ja/community-main-menu/contests-jams/tech-art-challenge-2022/"),
-    ("Tech Art Challenge 2021", "https://www.sidefx.com/ja/tech-art-challenge-2021/"),
-    ("No More Retake", "http://nomoreretake.net/"),
-    ("サルにもわかるHoudini", "https://ikatnek.blogspot.com/"),
-]
-
-
-class Websites(QtWidgets.QDialog):
-    def __init__(self, parent=None):
-        super(Websites, self).__init__(parent)
-        self.setWindowTitle("Open Website")
-        self.resize(560, 320)
-        self.list = QtWidgets.QListWidget()
-        for label, url in WEBSITES:
-            item = QtWidgets.QListWidgetItem("{}    {}".format(label, url))
-            item.setData(QtCore.Qt.UserRole, url)
-            self.list.addItem(item)
-        self.list.itemDoubleClicked.connect(self.open)
-        button = QtWidgets.QPushButton("開く")
-        button.clicked.connect(lambda: self.open(self.list.currentItem()))
-        layout = QtWidgets.QVBoxLayout(self)
-        layout.addWidget(self.list)
-        layout.addWidget(button)
-
-    def open(self, item):
-        if item is not None:
-            webbrowser.open(item.data(QtCore.Qt.UserRole))
-
-
-def open_website():
-    return common.show_window(Websites)
 
 
 # ---- かかった時間 --------------------------------------------------------

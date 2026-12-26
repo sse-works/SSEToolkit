@@ -1,6 +1,6 @@
 # SSE Toolkit
 
-Houdiniでの映像制作を助けるツール集です。スクリプト82個とHDA 98個が入っています。
+Houdiniでの映像制作を助けるツール集です。スクリプト81個とHDA 98個が入っています。
 A set of Houdini tools to help with visual production work. (UI and docs are mostly in Japanese.)
 
 - 対応バージョン: Houdini 20.5（動作確認: 20.5.613、Windows）
@@ -144,7 +144,6 @@ TOOLS = [
 | Whats hip? | HIP情報を表示 |
 | Who Misses Me? | 選択ノードを参照しているパラメータを表示 |
 | View Parms of Selected Node | 選択ノードのパラメータを表示 |
-| Open Website | ウェブサイトを開く |
 | Calc Caching Time | キャッシュの最初と最後のファイルの更新日時の差を、コメントに書く |
 | Calc Render Time | レンダー画像の最初と最後のファイルの更新日時の差を、コメントに書く |
 | Parameter Diff | パラメータの違いを見るツールを開く（SideFX Labsが必要） |
