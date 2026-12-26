@@ -61,7 +61,7 @@ TOOLS = [
 | Node Renamer | 選択ノードの名前を、プレビューを見ながら一括変更。右上で日本語と英語を切り替えられる（今はこの画面だけ） |
 | Node Swapper | 選択ノード、または同じネットワーク内の同じタイプのノードを、一覧から選んだタイプに差し替え。色も選べる |
 | Element Splitter | グループやアトリビュートの値を一覧で確認し、チェックしたものをBlastで分ける。Mergeでまとめることもできる |
-| Sticky Note Pad | 文字サイズと色を決めて、ノードの上にSticky Noteを作る |
+| Sticky Note Pad | 見た目を確認しながら、選択ノードのそばにSticky Noteを作る。`$OS` などの変数を、ノードごとの値で埋められる。すでにある付箋も直せる |
 | Parms on Sticky | 初期値から変えたパラメータをSticky Noteに書き出す |
 | Node Designer | 選択ノード、同じタイプ、またはすべてのノードの、色と形をクリックで変更 |
 | $F Converter | $F を、オフセット、ループ、クランプの式に置き換え。連番の最初の番号を自動で調べ、適用前に結果を確認できる |
@@ -70,6 +70,7 @@ TOOLS = [
 
 - Attribute's Originは、Merge、Switch、Object Merge、サブネットの中からも探せます。ノードの右クリックメニュー「SSE Toolkit」からも使えます
 - Node Swapperは、接続、位置、名前、コメント、フラグ、ネットワークボックスを引き継ぎます。パラメータは、オプションをオンにすると、初期値から変えた同じ名前のものだけを引き継ぎます。切れる接続や消えるものがあるときは、実行前に表示します
+- Sticky Note Padは、`$OS` や `` `chs("sizex")` `` を書くと、選択ノードごとに1枚ずつ、そのノードの値を入れて作ります。「変数を入れる」から選んで入れることもできます。入るのは作った時点の値で、あとでノード名などを変えても付箋は変わりません。`$` をそのまま書くときは `\$` とします。文字の色を「自動」にすると、背景に合わせて読みやすい白か黒になります。付箋を1枚だけ選ぶと、その付箋を直せます
 - Scene Routineは `/obj` に作ります。同じ題名のボックスと同じ名前のノードがあれば、作らずに残します。「今の状態を保存」で、`/obj` で選んだもの（選んでいなければ全部）を自分のプリセットにできます。ノードのパラメータと接続、付箋、ドットは保存しません。フレーム範囲の変更は、Ctrl+Zでは戻りません
 - Easy Flipbookの出力先は、最初は `$HIP/../flip/` です。画面の「出力先」で変えられます（すべてのシーンで共通）。メモ、パラメータ、サムネイルは、その中の `_takes` に入ります
 
@@ -342,7 +343,7 @@ TOOLS = [
    - 例: `"SSETK": "C:/tools/SSEToolkit-main"`
 4. Houdiniを起動し直します
 
-やめるときは、コピーした `SSEToolkit.json` を削除します。Hotkeysを使っていた場合は、設定フォルダの `ssetk_hotkeys.json` と `toolbar/ssetk_hotkeys.shelf` も削除します。`ssetk_favorites.json`（よく使う）、`ssetk_node_swapper.json`（Node Swapperの最近使ったもの）、`ssetk_scene_presets.json`（Scene Routineのプリセット）、`pydump` フォルダ（Node Runnerで保存したもの）も、あれば削除できます。
+やめるときは、コピーした `SSEToolkit.json` を削除します。Hotkeysを使っていた場合は、設定フォルダの `ssetk_hotkeys.json` と `toolbar/ssetk_hotkeys.shelf` も削除します。`ssetk_favorites.json`（よく使う）、`ssetk_node_swapper.json`（Node Swapperの最近使ったもの）、`ssetk_scene_presets.json`（Scene Routineのプリセット）、`ssetk_sticky_note_pad.json`（Sticky Note Padの大きさ、色、場所）、`pydump` フォルダ（Node Runnerで保存したもの）も、あれば削除できます。
 
 ### Shift+Tabで開かないとき
 

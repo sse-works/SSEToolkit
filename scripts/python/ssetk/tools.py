@@ -71,8 +71,9 @@ TOOLS = [
          "今のネットワークの中の、すべてのFile CacheのLoad from DiskをOFF",
          "ssetk.node_tools.disable_load_from_disk"),
     # ---- Network View ----
-    Tool("Network View", "BUTTONS_network_sticky", "Sticky Note Pad",
-         "Sticky Note作成ツール（選択したノードの上に作成される）", "ssetk.sticky_note_pad.show"),
+    Tool("Network View", "$SSETK/icons/sticky_note_pad.svg", "Sticky Note Pad",
+         "選択したノードのそばに付箋を作る、選択した付箋を直す（$OSなどの変数も使える）",
+         "ssetk.sticky_note_pad.show"),
     Tool("Network View", "BUTTONS_network_sticky", "Parms on Sticky",
          "選択ノードの、初期値から変えたパラメータをSticky Noteに書き出す",
          "ssetk.parms_on_sticky.run"),
